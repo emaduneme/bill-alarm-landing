@@ -26,20 +26,20 @@ const WaitlistForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 w-full max-w-md">
+    <form onSubmit={handleSubmit} className="relative flex items-center w-full max-w-sm">
       <Input
         type="email"
         placeholder="Enter your email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="h-12 px-4 bg-background border-border rounded-xl text-foreground placeholder:text-muted-foreground flex-1"
+        className="h-14 pr-32 pl-6 bg-white border-2 border-slate-100 rounded-full text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary shadow-sm transition-all"
       />
       <Button
         type="submit"
         disabled={isLoading}
-        className="h-12 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl transition-all duration-200 hover:shadow-lg hover:shadow-primary/25"
+        className="absolute right-1.5 h-11 px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-full transition-all duration-200"
       >
-        {isLoading ? "Joining..." : "Join Waitlist"}
+        {isLoading ? "Joining..." : "Join waitlist"}
       </Button>
     </form>
   );
