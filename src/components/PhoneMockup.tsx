@@ -1,19 +1,45 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import screen1 from "@/assets/screen1.png";
-import screen2 from "@/assets/screen2.PNG";
-import screen3 from "@/assets/screen3.PNG";
+import screen2 from "@/assets/screen2.png";
+import screen3 from "@/assets/screen3.png";
 
 const PhoneMockup = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const images = [screen1, screen2, screen3];
+  const [isTransitioning, setIsTransitioning] = useState(true);
+
+  // Clone the first image and append to end for infinite loop illusion
+  const images = [screen1, screen2, screen3, screen1];
+
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % images.length);
+      setCurrentIndex((prev) => prev + 1);
+      setIsTransitioning(true);
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [images.length]);
+  }, []);
+
+  useEffect(() => {
+    // Reset the index if it goes out of bounds (safety check)
+    if (currentIndex > images.length - 1) {
+      setIsTransitioning(false);
+      setCurrentIndex(0);
+    }
+
+    // If we've reached the end (clone), wait for transition then reset
+    if (currentIndex === images.length - 1) {
+      timeoutRef.current = setTimeout(() => {
+        setIsTransitioning(false);
+        setCurrentIndex(0);
+      }, 1000); // Wait for 1000ms transition to finish
+    }
+
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [currentIndex, images.length]);
 
   return (
     <div className="relative animate-float mx-auto">
@@ -27,8 +53,11 @@ const PhoneMockup = () => {
           {/* Screen - Swipeable Area */}
           <div className="w-full h-full bg-white relative overflow-hidden">
             <div
-              className="flex w-full h-full transition-transform duration-700 ease-in-out"
-              style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+              className="flex w-full h-full"
+              style={{
+                transform: `translateX(-${currentIndex * 100}%)`,
+                transition: isTransitioning ? 'transform 1000ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none'
+              }}
             >
               {images.map((src, index) => (
                 <img
